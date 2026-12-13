@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish Flashcards</title>
+<style>
+  :root { --bg:#f7f7f5; --panel:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e4e4e0; --accent:#2f6fde; --accent-soft:#e8f0fd;
+          --good:#1f8a4c; --good-soft:#e6f4ec; --bad:#c23b3b; --bad-soft:#fbeaea; --code-bg:#f1f1ee; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121214; --panel:#1b1b1e; --ink:#ececee; --muted:#9a9aa2; --line:#2c2c31; --accent:#6f9cf0; --accent-soft:#1d2a42;
+            --good:#4cc47f; --good-soft:#16301f; --bad:#ef7070; --bad-soft:#3a1c1c; --code-bg:#232327; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { background:var(--panel); border-bottom:1px solid var(--line); }
+  .wrap { max-width:820px; margin:0 auto; padding:14px 24px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  h1 { font-size:19px; margin:0; }
+  .stats { font-size:13px; color:var(--muted); margin-top:4px; }
+  .stats strong { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls { display:flex; gap:10px; align-items:center; font-size:13px; color:var(--muted); flex-wrap:wrap; }
+  select, button, input, textarea { font:inherit; color:var(--ink); }
+  select { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:3px 6px; }
+  button { cursor:pointer; border-radius:8px; }
+  .quiet { background:none; border:1px solid var(--line); color:var(--muted); padding:4px 10px; text-decoration:none; font-size:13px; border-radius:6px; }
+  .quiet:hover { color:var(--ink); border-color:var(--muted); }
+  .tabs { display:flex; gap:4px; margin-top:12px; }
+  .tab { background:none; border:none; padding:6px 12px; color:var(--muted); border-radius:8px 8px 0 0; font-weight:600; font-size:14px; }
+  .tab.on { color:var(--accent); background:var(--accent-soft); }
+  main .wrap { padding-top:24px; padding-bottom:80px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px 22px; }
+  .card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12.5px; color:var(--muted); margin-bottom:12px; flex-wrap:wrap; }
+  .pill { padding:2px 9px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  .pill.new { background:var(--good-soft); color:var(--good); }
+  .card-top a { color:var(--muted); }
+  .prompt { font-size:17px; margin:4px 0 14px; }
+  code, pre, textarea, .answer-input { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+  :not(pre) > code { background:var(--code-bg); padding:1px 5px; border-radius:4px; font-size:0.9em; }
+  pre { background:var(--code-bg); padding:12px 14px; border-radius:8px; overflow-x:auto; margin:10px 0; font-size:13.5px; line-height:1.5; }
+  .repl .p { color:var(--muted); user-select:none; }
+  .answer-input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); font-size:14px; }
+  textarea.answer-input { min-height:110px; resize:vertical; line-height:1.5; }
+  .answer-input:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  .hint { font-size:12.5px; color:var(--muted); margin-top:6px; }
+  .result { margin-top:14px; padding:12px 14px; border-radius:8px; }
+  .result.good { background:var(--good-soft); }
+  .result.bad { background:var(--bad-soft); }
+  .result .verdict { font-weight:700; }
+  .result.good .verdict { color:var(--good); }
+  .result.bad .verdict { color:var(--bad); }
+  .result pre { background:var(--panel); }
+  .note { font-size:14px; margin-top:8px; }
+  .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:10px; }
+  .actions { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .btn { border:none; padding:8px 16px; font-weight:600; font-size:14px; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.good { background:var(--good); color:#fff; }
+  .btn.bad { background:var(--bad); color:#fff; }
+  .btn.plain { background:var(--accent-soft); color:var(--accent); }
+  kbd { font:11px ui-monospace, Menlo, monospace; padding:1px 5px; border-radius:4px; border:1px solid currentColor; opacity:.75; margin-left:4px; }
+  .center { text-align:center; padding:36px 20px; }
+  .center h2 { margin:0 0 6px; font-size:20px; }
+  .muted { color:var(--muted); }
+  .bar { height:6px; background:var(--line); border-radius:99px; overflow:hidden; margin-bottom:14px; }
+  .bar > div { height:100%; background:var(--accent); transition:width .25s; }
+  .practice-pick { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+  .prob-sec { margin-bottom:18px; }
+  .prob-sec h3 { font-size:15px; margin:0 0 6px; display:flex; justify-content:space-between; align-items:baseline; }
+  .prob-sec h3 a { font-size:12.5px; font-weight:400; color:var(--muted); }
+  .prob { display:flex; gap:10px; align-items:flex-start; padding:6px 0; border-top:1px solid var(--line); font-size:14px; }
+  .prob input { margin-top:4px; accent-color:var(--good); }
+  .prob a { color:var(--accent); font-weight:600; text-decoration:none; }
+  .prob.done a { color:var(--muted); text-decoration:line-through; }
+  .prob .why { color:var(--muted); font-size:13px; }
+  .word { font-size:30px; font-weight:700; margin:6px 0 4px; letter-spacing:-0.01em; }
+  .dir { font-size:13px; color:var(--muted); }
+  .speak { background:none; border:1px solid var(--line); color:var(--muted); border-radius:99px; padding:2px 10px; font-size:13px; margin-left:8px; vertical-align:middle; }
+  .speak:hover { color:var(--ink); }
+  .accents { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .accents button { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:2px 9px; font-size:15px; }
+  .answer-big { font-size:22px; font-weight:700; }
+  .topic { font-size:12px; color:var(--muted); }
+  #search { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); width:min(320px,100%); margin-bottom:12px; }
+  table.list { width:100%; border-collapse:collapse; font-size:14px; }
+  table.list td, table.list th { text-align:left; padding:7px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  table.list th { font-size:12px; color:var(--muted); font-weight:600; border-top:none; }
+  .boxes { font-variant-numeric:tabular-nums; color:var(--muted); font-size:12.5px; white-space:nowrap; }
+  ol.steps li { margin:6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Spanish Flashcards</h1>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="controls">
+        <label>New words/day
+          <select id="perday"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select>
+        </label>
+        <label><input type="checkbox" id="autospeak"> Speak aloud</label>
+        <button class="quiet" id="reset">Reset progress</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-tab="review">Today's review</button>
+      <button class="tab" data-tab="practice">Practice</button>
+      <button class="tab" data-tab="words">All words</button>
+    </div>
+  </div>
+</header>
+<main><div class="wrap" id="view"></div></main>
+<script src="words.js"></script>
+<script>
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// ---------- Cards: every word has two, Spanish → English (recognize) and English → Spanish (produce) ----------
+const WORDS = window.WORDS || [];
+const CARDS = [];
+for (const w of WORDS) {
+  CARDS.push({ id: w.id + ":r", word: w, dir: "es-en" });
+  CARDS.push({ id: w.id + ":p", word: w, dir: "en-es" });
+}
+
+// ---------- State ----------
+const KEY = "spanish-cards-v1";
+const INTERVALS = [0, 1, 3, 7, 14, 30];   // days until the next review, by box; box 5 = mastered
+let state = load();
+function load() {
+  const base = { cards: {}, perDay: 10, newLog: {}, autospeak: false };
+  try { return Object.assign(base, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { return base; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+function iso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function today() { return iso(new Date()); }
+function addDays(s, n) { const [y, m, d] = s.split("-").map(Number); return iso(new Date(y, m - 1, d + n)); }
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const st = c => state.cards[c.id];
+function dueCards() { const t = today(); return CARDS.filter(c => st(c) && st(c).due <= t); }
+function newLeft() { return Math.max(0, state.perDay - (state.newLog[today()] || 0)); }
+// A word's English → Spanish card unlocks once you can recognize it (its Spanish → English card reaches box 2).
+function newCards() {
+  const out = [];
+  for (const c of CARDS) {
+    if (st(c)) continue;
+    if (c.dir === "en-es" && (state.cards[c.word.id + ":r"]?.box || 0) < 2) continue;
+    out.push(c);
+  }
+  out.sort((a, b) => (a.dir === "en-es" ? 0 : 1) - (b.dir === "en-es" ? 0 : 1));   // unlocked recall cards first
+  return out.slice(0, newLeft());
+}
+function wordBox(w) { return Math.min(state.cards[w.id + ":r"]?.box || 0, state.cards[w.id + ":p"]?.box || 0); }
+
+function renderStats() {
+  const seen = WORDS.filter(w => state.cards[w.id + ":r"]).length;
+  const mastered = WORDS.filter(w => wordBox(w) >= 5).length;
+  document.getElementById("stats").innerHTML = WORDS.length
+    ? `Due: <strong>${dueCards().length}</strong> · New today: <strong>${newLeft()}</strong> · ` +
+      `Words seen: <strong>${seen}</strong>/${WORDS.length} · Mastered: <strong>${mastered}</strong>`
+    : "No words yet";
+}
+
+// ---------- Speech (uses your Mac's built-in Spanish voice, offline) ----------
+let voice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("es"));
+  voice = vs.find(v => /es-(MX|US|419)/i.test(v.lang)) || vs.find(v => /es-ES/i.test(v.lang)) || vs[0] || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.split(" / ")[0]);
+  u.lang = voice ? voice.lang : "es-MX"; if (voice) u.voice = voice; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+// ---------- Grading ----------
+const strip = s => s.toLowerCase().replace(/[¿¡?!.,;:"“”'()]/g, "").replace(/\s+/g, " ").trim();
+const noAccents = s => strip(s).normalize("NFD").replace(/[̀-ͯ]/g, "");
+const ARTICLE = /^(el|la|los|las|un|una|unos|unas)\s+/;
+const options = s => s.split(/\s*[\/;]\s*/).filter(Boolean);
+// Returns "right", "accent" (right except accents or ñ), "article" (right word, missing or wrong article), or "wrong".
+function gradeSpanish(user, answer) {
+  const u = strip(user);
+  if (!u) return "wrong";
+  for (const a of options(answer)) if (u === strip(a)) return "right";
+  for (const a of options(answer)) if (noAccents(user) === noAccents(a)) return "accent";
+  for (const a of options(answer)) if (ARTICLE.test(strip(a)) && noAccents(user).replace(ARTICLE, "") === noAccents(a).replace(ARTICLE, "")) return "article";
+  return "wrong";
+}
+function gradeEnglish(user, answer) {
+  const norm = s => strip(s).replace(/^(to|the|a|an)\s+/, "");
+  const u = norm(user);
+  return !!u && options(answer).some(a => norm(a) === u || norm(a.replace(/\s*\(.*?\)\s*/g, " ")) === u);
+}
+
+// ---------- Session ----------
+let session = null, phase = "ask", autoGood = false, tab = "review";
+
+function startReview() {
+  const queue = shuffle(dueCards()).concat(newCards());
+  session = { mode: "review", queue, missed: new Set(), total: queue.length, done: 0 };
+  showCard();
+}
+function startPractice(which) {
+  let pool = which === "weak" ? CARDS.filter(c => st(c) && st(c).box <= 1)
+           : which === "es-en" || which === "en-es" ? CARDS.filter(c => c.dir === which && st(c))
+           : which.startsWith("topic:") ? CARDS.filter(c => c.word.topic === which.slice(6))
+           : CARDS.filter(c => st(c));
+  if (!pool.length) pool = CARDS.filter(c => c.dir === "es-en");
+  session = { mode: "practice", queue: shuffle(pool.slice()), missed: new Set(), total: pool.length, done: 0 };
+  showCard();
+}
+
+function top(card) {
+  const isNew = !st(card) && session.mode === "review";
+  return `<div class="bar"><div style="width:${session.total ? 100 * session.done / session.total : 0}%"></div></div>
+    <div class="card-top">
+      <span><span class="pill ${isNew ? "new" : ""}">${card.dir === "es-en" ? "Español → English" : "English → Español"}${isNew ? " · new" : ""}</span>
+      ${card.word.topic ? `&nbsp; <span class="topic">${esc(card.word.topic)}</span>` : ""}</span>
+      <span>${session.queue.length} left${session.mode === "practice" ? " · practice (doesn't change your schedule)" : ""}</span>
+    </div>`;
+}
+
+function showCard() {
+  renderStats();
+  const view = document.getElementById("view");
+  if (!WORDS.length) return showEmpty();
+  if (!session || !session.queue.length) return showDone();
+  const card = session.queue[0], w = card.word;
+  phase = "ask";
+  if (card.dir === "es-en") {
+    view.innerHTML = `<div class="card">${top(card)}
+      <div class="dir">What does this mean?</div>
+      <div class="word">${esc(w.es)} <button class="speak" id="say">🔊 Listen</button></div>
+      <input class="answer-input" id="ans" autocomplete="off" spellcheck="false" placeholder="Type the English, or leave it blank and press Enter">
+      <div class="hint"><kbd>Enter</kbd> to check.</div>
+      <div id="result"></div></div>`;
+    document.getElementById("say").onclick = () => speak(w.es);
+    if (state.autospeak) speak(w.es);
+  } else {
+    view.innerHTML = `<div class="card">${top(card)}
+      <div class="dir">How do you say this in Spanish?</div>
+      <div class="word">${esc(w.en)}</div>
+      <input class="answer-input" id="ans" autocomplete="off" spellcheck="false" lang="es" placeholder="Escribe en español">
+      <div class="accents">${["á","é","í","ó","ú","ñ","ü","¿","¡"].map(ch => `<button data-ch="${ch}">${ch}</button>`).join("")}</div>
+      <div class="hint"><kbd>Enter</kbd> to check. On a Mac, hold a letter (like <kbd>e</kbd>) for its accents, or <kbd>⌥</kbd><kbd>n</kbd> then <kbd>n</kbd> for ñ.</div>
+      <div id="result"></div></div>`;
+    for (const b of document.querySelectorAll(".accents button")) b.onclick = () => {
+      const a = document.getElementById("ans"); a.setRangeText(b.dataset.ch, a.selectionStart, a.selectionEnd, "end"); a.focus();
+    };
+  }
+  document.getElementById("ans").focus();
+}
+
+function check() {
+  const card = session.queue[0], w = card.word, input = document.getElementById("ans");
+  input.readOnly = true; input.blur();
+  let verdict, cls, msg = "";
+  if (card.dir === "en-es") {
+    const g = gradeSpanish(input.value, w.es);
+    autoGood = g === "right" || g === "accent";
+    verdict = { right: "✓ ¡Correcto!", accent: "✓ Correct, but watch the accents", article: "✗ Almost: check the article", wrong: "✗ Not quite" }[g];
+    cls = autoGood ? "good" : "bad";
+  } else if (!input.value.trim()) {
+    autoGood = null; verdict = "Did you know it?"; cls = "";
+  } else {
+    autoGood = gradeEnglish(input.value, w.en);
+    verdict = autoGood ? "✓ Correct" : "Compare with the answer";
+    cls = autoGood ? "good" : "";
+    msg = autoGood ? "" : `<div class="hint">There's often more than one good translation. If yours means the same thing, count it.</div>`;
+  }
+  phase = "checked";
+  const answer = card.dir === "en-es" ? w.es : w.en;
+  document.getElementById("result").innerHTML = `<div class="result ${cls}">
+      <div class="verdict">${verdict}</div>
+      <div class="answer-big" style="margin-top:6px">${esc(answer)}
+        <button class="speak" id="say2">🔊 Listen</button></div>
+      ${card.dir === "en-es" ? "" : `<div class="muted" style="margin-top:2px">${esc(w.es)}</div>`}
+      ${w.note ? `<div class="note">${esc(w.note)}</div>` : ""}${msg}
+    </div>
+    <div class="actions">
+      ${autoGood === true ? `<button class="btn good" id="next">Next<kbd>Enter</kbd></button>`
+        : autoGood === false && card.dir === "en-es" ? `<button class="btn bad" id="next">Next, counts as missed<kbd>Enter</kbd></button>
+                                  <button class="btn plain" id="got">I was right<kbd>2</kbd></button>`
+        : `<button class="btn bad" id="miss">Missed<kbd>1</kbd></button><button class="btn good" id="got">Got it<kbd>2</kbd></button>`}
+    </div>`;
+  document.getElementById("say2").onclick = () => speak(w.es);
+  document.getElementById("next")?.addEventListener("click", () => grade(autoGood));
+  document.getElementById("miss")?.addEventListener("click", () => grade(false));
+  document.getElementById("got")?.addEventListener("click", () => grade(true));
+  if (state.autospeak && card.dir === "en-es") speak(w.es);
+}
+
+function grade(got) {
+  const card = session.queue.shift();
+  if (session.mode === "review") {
+    const t = today();
+    if (!st(card)) state.newLog[t] = (state.newLog[t] || 0) + 1;
+    const s = st(card) || { box: 0 };
+    if (got) { s.box = session.missed.has(card.id) ? 1 : Math.min(s.box + 1, 5); s.due = addDays(t, INTERVALS[s.box]); }
+    else { session.missed.add(card.id); s.box = 1; s.due = t; }
+    state.cards[card.id] = s;
+    for (const d of Object.keys(state.newLog)) if (d < addDays(t, -7)) delete state.newLog[d];
+    save();
+  }
+  if (got) session.done++;
+  else session.queue.splice(Math.min(3, session.queue.length), 0, card);
+  showCard();
+}
+
+function showEmpty() {
+  document.getElementById("view").innerHTML = `<div class="card">
+    <h2 style="margin-top:0;font-size:20px">Add your word bank</h2>
+    <ol class="steps">
+      <li>Open <code>words.md</code> in this folder.</li>
+      <li>Add one word or phrase per line: <code>el perro — the dog</code>. A note after <code>|</code> is optional.</li>
+      <li>Run <code>python3 build.py</code> in this folder, then reload this page.</li>
+    </ol></div>`;
+}
+
+function showDone() {
+  if (tab === "practice") return renderPractice(session ? "¡Muy bien! Round complete." : "");
+  const tomorrow = addDays(today(), 1);
+  const dueTomorrow = CARDS.filter(c => st(c) && st(c).due <= tomorrow).length;
+  const unseen = CARDS.filter(c => !st(c) && c.dir === "es-en").length;
+  document.getElementById("view").innerHTML = `<div class="card center">
+      <h2>${session && session.total ? "¡Listo! Done for today" : "Nothing due right now"}</h2>
+      <p class="muted">${dueTomorrow} card${dueTomorrow === 1 ? "" : "s"} due tomorrow · ${unseen} word${unseen === 1 ? "" : "s"} not seen yet.</p>
+      ${unseen ? `<div class="actions" style="justify-content:center"><button class="btn plain" id="more">Learn 5 more words</button></div>` : ""}
+    </div>`;
+  document.getElementById("more")?.addEventListener("click", () => { state.newLog[today()] = (state.newLog[today()] || 0) - 5; save(); startReview(); });
+}
+
+// ---------- Practice and word list tabs ----------
+function renderPractice(msg) {
+  session = null; renderStats();
+  if (!WORDS.length) return showEmpty();
+  const topics = [...new Set(WORDS.map(w => w.topic).filter(Boolean))];
+  const weak = CARDS.filter(c => st(c) && st(c).box <= 1).length;
+  document.getElementById("view").innerHTML = `<div class="card">
+    ${msg ? `<p><strong>${esc(msg)}</strong></p>` : ""}
+    <p class="muted" style="margin-top:0">Extra practice on words you've already seen. This doesn't change your review schedule.</p>
+    <div class="practice-pick"><select id="which">
+      <option value="all">Everything I've seen</option>
+      ${weak ? `<option value="weak">My weakest cards (${weak})</option>` : ""}
+      <option value="es-en">Español → English only</option>
+      <option value="en-es">English → Español only</option>
+      ${topics.map(t => `<option value="topic:${esc(t)}">Topic: ${esc(t)}</option>`).join("")}
+    </select><button class="btn primary" id="go">Start</button></div></div>`;
+  document.getElementById("go").onclick = () => startPractice(document.getElementById("which").value);
+}
+
+function renderWords() {
+  session = null; renderStats();
+  if (!WORDS.length) return showEmpty();
+  const view = document.getElementById("view");
+  view.innerHTML = `<input id="search" type="search" placeholder="Search either language"><table class="list">
+    <tr><th>Español</th><th>English</th><th>Progress</th></tr><tbody id="rows"></tbody></table>`;
+  const rows = document.getElementById("rows"), search = document.getElementById("search");
+  const fold = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  function draw() {
+    const q = fold(search.value.trim());
+    rows.innerHTML = WORDS.filter(w => !q || fold(w.es + " " + w.en + " " + w.topic).includes(q)).map(w => {
+      const r = state.cards[w.id + ":r"], p = state.cards[w.id + ":p"];
+      const prog = !r ? "new" : wordBox(w) >= 5 ? "mastered" : `box ${r.box} / ${p ? p.box : "–"}`;
+      return `<tr><td><strong>${esc(w.es)}</strong> <button class="speak" data-say="${esc(w.es)}">🔊</button>
+        ${w.topic ? `<div class="topic">${esc(w.topic)}</div>` : ""}</td>
+        <td>${esc(w.en)}${w.note ? `<div class="topic">${esc(w.note)}</div>` : ""}</td><td class="boxes">${prog}</td></tr>`;
+    }).join("");
+    for (const b of rows.querySelectorAll("[data-say]")) b.onclick = () => speak(b.dataset.say);
+  }
+  search.oninput = draw; draw();
+}
+
+function setTab(t) {
+  tab = t;
+  for (const b of document.querySelectorAll(".tab")) b.classList.toggle("on", b.dataset.tab === t);
+  if (t === "review") startReview(); else if (t === "practice") renderPractice(""); else renderWords();
+}
+for (const b of document.querySelectorAll(".tab")) b.onclick = () => setTab(b.dataset.tab);
+
+document.addEventListener("keydown", e => {
+  const ans = document.getElementById("ans");
+  if (!session || !session.queue.length || !ans) return;
+  if (phase === "ask") {
+    if (e.key === "Enter" && document.activeElement === ans) { e.preventDefault(); check(); }
+    return;
+  }
+  if (e.key === "Enter" && document.getElementById("next")) { e.preventDefault(); grade(autoGood); }
+  else if (e.key === "1" && document.getElementById("miss")) grade(false);
+  else if (e.key === "2" && document.getElementById("got")) grade(true);
+});
+
+const perday = document.getElementById("perday"), autospeak = document.getElementById("autospeak");
+perday.value = String(state.perDay); autospeak.checked = !!state.autospeak;
+perday.onchange = () => { state.perDay = Number(perday.value); save(); if (tab === "review") startReview(); };
+autospeak.onchange = () => { state.autospeak = autospeak.checked; save(); };
+const resetBtn = document.getElementById("reset");
+let armed = null;
+resetBtn.onclick = () => {
+  if (!armed) { resetBtn.textContent = "Click again to erase everything"; armed = setTimeout(() => { resetBtn.textContent = "Reset progress"; armed = null; }, 3000); return; }
+  clearTimeout(armed); armed = null; resetBtn.textContent = "Reset progress";
+  localStorage.removeItem(KEY); state = load(); perday.value = String(state.perDay); autospeak.checked = false; setTab(tab);
+};
+setTab("review");
+</script>
+</body>
+</html>
